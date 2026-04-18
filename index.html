@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Beautiful Sister ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --deep-maroon: #1a0505;
+            --soft-red: #cc2b2b;
+            --gold: #d4af37;
+            --cream: #fff5f5;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--deep-maroon);
+            color: var(--cream);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Hidden until unlocked */
+        }
+
+        /* --- Lock Screen --- */
+        #lock-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #2d0b0b, #000);
+            z-index: 10000; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: 1s;
+        }
+        .lock-box {
+            text-align: center; padding: 40px; border-radius: 20px;
+            background: var(--glass); backdrop-filter: blur(10px);
+            border: 1px solid var(--gold);
+        }
+        #passcode-input {
+            padding: 12px; border-radius: 10px; border: 1px solid var(--gold);
+            background: transparent; color: var(--gold); text-align: center;
+            font-size: 1.2rem; outline: none; margin-top: 20px;
+        }
+        .unlock-btn {
+            margin-top: 20px; padding: 10px 30px; border-radius: 50px;
+            border: none; background: var(--gold); color: var(--deep-maroon);
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+
+        /* --- Main Content --- */
+        #main-content { display: none; opacity: 0; }
+
+        /* --- Navigation --- */
+        #nav-dots {
+            position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
+            z-index: 1000; display: flex; flex-direction: column; gap: 15px;
+        }
+        .dot { width: 10px; height: 10px; border: 2px solid var(--gold); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: var(--gold); box-shadow: 0 0 10px var(--gold); transform: scale(1.4); }
+
+        /* --- Background Particles --- */
+        #particle-canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 0; }
+
+        section {
+            min-height: 100vh; width: 100%; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            padding: 80px 20px; text-align: center; position: relative; z-index: 1;
+        }
+
+        .glass-card {
+            background: var(--glass); backdrop-filter: blur(15px);
+            border: 1px solid rgba(212, 175, 55, 0.2); padding: 40px;
+            border-radius: 30px; max-width: 600px; width: 100%;
+        }
+
+        h1, h2, .script { font-family: 'Dancing Script', cursive; color: var(--gold); }
+
+        /* --- Round Photo Gallery --- */
+        .photo-grid { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+        .round-photo {
+            width: 200px; height: 200px; border-radius: 50%;
+            border: 4px solid var(--gold); padding: 5px;
+            overflow: hidden; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            transition: 0.5s; cursor: pointer; position: relative;
+        }
+        .round-photo:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 0 40px var(--gold); }
+        .round-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+        /* --- Cake Fix --- */
+        .cake-box { font-size: 8rem; cursor: pointer; transition: 0.3s; display: inline-block; }
+        .cake-bounce { animation: bounceEffect 0.6s ease-out; }
+        @keyframes bounceEffect { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+        /* --- Envelope --- */
+        .envelope-wrapper { perspective: 1000px; margin-top: 50px; position: relative; width: 300px; height: 180px; cursor: pointer; }
+        .envelope { width: 100%; height: 100%; background: #8b1a1a; border-radius: 0 0 10px 10px; position: absolute; bottom: 0; z-index: 5; }
+        .envelope::before { content: ''; position: absolute; top: -100px; left: 0; border-left: 150px solid transparent; border-right: 150px solid transparent; border-bottom: 100px solid #a82222; }
+        .letter {
+            position: absolute; bottom: 10%; left: 5%; width: 90%; background: #fff; color: #333; 
+            padding: 20px; border-radius: 5px; font-family: 'Dancing Script', cursive;
+            opacity: 0; visibility: hidden; transition: 0.8s; z-index: 2;
+        }
+        .envelope-wrapper.open .letter { opacity: 1; visibility: visible; transform: translateY(-160px); z-index: 10; }
+
+        .gpa-badge { font-size: 4rem; font-weight: bold; color: var(--gold); text-shadow: 0 0 20px rgba(212,175,55,0.6); }
+    </style>
+</head>
+<body>
+
+    <!-- Lock Screen -->
+    <div id="lock-screen">
+        <div class="lock-box">
+            <h1 class="script">Something Special </h1>
+            <p style="color: var(--gold); margin-top: 10px;">Enter the password to unlock the magic</p>
+            <input type="password" id="passcode-input" placeholder="Hint: SISTER">
+            <br>
+            <button class="unlock-btn" onclick="unlock()">Unlock ❤️</button>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden Initially) -->
+    <div id="main-content">
+        <canvas id="particle-canvas"></canvas>
+        <div id="nav-dots"></div>
+
+        <audio id="bgMusic" loop><source src="Bairan.mp3" type="audio/mp3"></audio>
+        <audio id="dongSound"><source src="Bairan.mp3" type="audio/mp3"></audio>
+
+        <!-- 1. WELCOME -->
+        <section id="sec1">
+            <div class="glass-card">
+                <h1>For You, Ms. Sabina</h1>
+                <p style="margin-top: 15px; color: var(--gold);">A little gift From</p>
+                <h2 style="font-size: 2.5rem;">Pasang Sherpa</h2>
+            </div>
+        </section>
+
+        <!-- 2. FAREWELL -->
+        <section id="sec2">
+            <div class="glass-card reveal">
+                <h2 style="font-size: 2.5rem; margin-bottom: 20px;">🎓</h2>
+                <p>It’s been one year in college with you, and it’s really special. You are so kind, beautiful, and always caring. You make everything feel better just by being there. I feel really lucky to know you. Wishing you all the success and happiness in your future.</p>
+            </div>
+        </section>
+
+        <!-- 3. ROUND GALLERY -->
+        <section id="sec3">
+            <h2 style="font-size: 2.5rem; margin-bottom: 30px;">Beauty that feels natural and real...</h2>
+            <div class="photo-grid">
+                <!-- Replace these URLs with her photos -->
+                <div class="round-photo"><img src="photo1.jpeg"></div>
+                <div class="round-photo"><img src="photo2.jpeg"></div>
+                <div class="round-photo"><img src="photo3.jpeg"></div>
+            </div>
+        </section>
+
+        <!-- 4. BEAUTY -->
+        <section id="sec4">
+            <div class="glass-card reveal">
+                <h2 style="font-size: 2.5rem; margin-bottom: 20px;">Beautiful Heart</h2>
+                <p>You are truly beautiful, not just by face but by heart. Your kindness makes the world around you  a brighter place.</p>
+            </div>
+        </section>
+
+        <!-- 5. EXAMS -->
+        <section id="sec5">
+            <div class="glass-card reveal">
+                <h2>Best wishes </h2>
+                <div class="gpa-badge">4.0 GPA</div>
+                <p>Best of luck for your exam. May your future be as bright as your smile. Make us all proud!</p>
+            </div>
+        </section>
+
+        <!-- 6. FUNNY -->
+        <section id="sec6">
+            <div class="glass-card reveal">
+                <p style="font-size: 1.5rem;">"Just don’t become more beautiful, it’s already too much for others to compete!" 😄❤️</p>
+            </div>
+        </section>
+
+        <!-- 7. FUTURE -->
+        <section id="sec7">
+            <div class="glass-card reveal">
+                <h2 style="font-size: 2.5rem;">The Future is Yours </h2>
+                <p>
+                    As beautiful as you are, may your future be even brighter.Wishing you all the success and happiness. You deserve everything beautiful in this world.</p>
+            </div>
+        </section>
+
+        <!-- 8. CELEBRATION -->
+        <section id="sec8">
+            <h1>Best wishes!🎉</h1>
+            <div class="cake-box" id="cake" onclick="celebrate()">🎂</div>
+            <p style="margin-top: 15px;">(Tap the cake)</p>
+        </section>
+
+        <!-- 9. LETTER -->
+        <section id="sec9">
+            <div class="envelope-wrapper" onclick="openLetter(this)">
+                <div class="letter">
+                    <p style="font-weight: bold; color: #a82222;">My Dear Sister,</p>
+                    <p style="margin-top: 10px;">I may not always say this, but You are truly kind and truly special in every way!!. Wish You all the best ahead in the future ❤️</p>
+                    <p style="text-align: right; margin-top: 15px;">— Pasang Sherpa</p>
+                </div>
+                <div class="envelope"></div>
+            </div>
+            <p style="margin-top: 40px; font-family: 'Dancing Script'; font-size: 1.5rem;">Click to read my message...</p>
+        </section>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Unlock Function ---
+        function unlock() {
+            const input = document.getElementById('passcode-input').value.toUpperCase();
+            if(input === "SISTER") {
+                document.getElementById('lock-screen').style.transform = "translateY(-100%)";
+                document.getElementById('main-content').style.display = "block";
+                setTimeout(() => {
+                    document.getElementById('main-content').style.opacity = "1";
+                    document.body.style.overflow = "auto";
+                    initParticles();
+                    draw();
+                    playDong();
+                    // Auto-play music (browsers may block this until first click)
+                    document.getElementById('bgMusic').play().catch(() => console.log("Music blocked by browser."));
+                }, 500);
+            } else {
+                alert("Wrong passcode! Hint: SISTER");
+            }
+        }
+
+        // --- Navigation ---
+        const sections = document.querySelectorAll('section');
+        const navDots = document.getElementById('nav-dots');
+        sections.forEach((_, i) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if(i === 0) dot.classList.add('active');
+            dot.onclick = () => window.scrollTo({ top: sections[i].offsetTop, behavior: 'smooth' });
+            navDots.appendChild(dot);
+        });
+
+        window.onscroll = () => {
+            let current = 0;
+            sections.forEach((s, i) => { if(pageYOffset >= s.offsetTop - 100) current = i; });
+            document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+        };
+
+        // --- GSAP Reveals ---
+        gsap.utils.toArray(".reveal").forEach(el => {
+            gsap.from(el, { scrollTrigger: el, y: 50, opacity: 0, duration: 1 });
+        });
+
+        // --- Audio & Interaction ---
+        function toggleMusic() {
+            const m = document.getElementById('bgMusic');
+            m.paused ? m.play() : m.pause();
+        }
+
+        function playDong() {
+            const d = document.getElementById('dongSound');
+            d.currentTime = 0; d.play();
+        }
+
+        function celebrate() {
+            playDong();
+            const cake = document.getElementById('cake');
+            cake.classList.add('cake-bounce');
+            setTimeout(() => cake.classList.remove('cake-bounce'), 600);
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.8 }, colors: ['#d4af37', '#cc2b2b', '#ffffff'] });
+        }
+
+        function openLetter(el) {
+            if(!el.classList.contains('open')) {
+                playDong();
+                el.classList.add('open');
+                confetti({ particleCount: 50, spread: 50, origin: { y: 0.8 } });
+            } else {
+                el.classList.remove('open');
+            }
+        }
+
+        // --- Particles ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function initParticles() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            particles = [];
+            for(let i=0; i<80; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*2+1, d: Math.random()*0.5+0.2 });
+        }
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = "rgba(212, 175, 55, 0.3)";
+            ctx.beginPath();
+            for(let p of particles) {
+                ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+                p.y += p.d; if(p.y > canvas.height) p.y = -10;
+            }
+            ctx.fill();
+            requestAnimationFrame(draw);
+        }
+        window.onresize = initParticles;
+    </script>
+</body>
+</html>
